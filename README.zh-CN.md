@@ -1,6 +1,6 @@
 # 系统与会话监视
 
-DeepSeek Harness 输入框底栏的五枚胶囊。Context、Tokens 和系统三项读数并排一行，点开是详情卡片。
+DeepSeek Harness 输入框底栏的六枚胶囊。Context、Tokens、Speed 和系统三项读数并排一行，点开是详情卡片。
 
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![platform](https://img.shields.io/badge/platform-macOS-black.svg)]()
@@ -10,12 +10,13 @@ DeepSeek Harness 输入框底栏的五枚胶囊。Context、Tokens 和系统三�
 
 ![底栏胶囊](docs/assets/dock.png)
 
-## 五枚胶囊
+## 六枚胶囊
 
 | 胶囊 | 实时读数 | 卡片内容 |
 | --- | --- | --- |
 | Context | 5×3 微网格与占用百分比 | 20×5 方块矩阵，系统提示、工具定义、消息三段占比，缓存命中率 |
-| Tokens | 单轮净上传与下载 | 方向箭头、上下行比值、最多 16 步明细、缓存命中率 |
+| Tokens | 原生会话累计用量，流式期间实时滚动 | 对齐原生 `tokenUsage` 的用量卡片：缓存命中、未缓存输入、缓存读取、缓存写入、输出、总计 |
+| Speed | 当前模型吐字速度，流式期间显示实时估算 | 本会话视图含近 16 步柱状图与 2×2 指标；分模型视图含跨会话排行 |
 | CPU | 用户加系统占用，带 36 秒柱状图 | 60 秒柱状图与峰值线，user、system 明细，前 5 个进程 |
 | GPU | 设备利用率，带 36 秒柱状图 | 60 秒柱状图与峰值线，renderer、tiler 明细，前 5 个进程 |
 | MEM | 已用与总量，带 36 秒柱状图 | 60 秒柱状图与峰值线，联动、压缩、图底三行，前 5 个进程 |
@@ -81,7 +82,7 @@ dsh plugin --profile web add link:/path/to/dsh-system-monitor
 
 ## 覆盖的槽位
 
-本插件占用底栏三个条目，覆盖自带的用量与活动指示，换上自己的五枚胶囊。
+本插件占用底栏三个条目，覆盖自带的用量与活动指示，换上自己的六枚胶囊。
 
 ## 开发
 
@@ -90,7 +91,9 @@ npm run check
 npm test
 ```
 
-`npm test` 校验清单文件、导出映射、客户端静态不变量、卡片宽度算式和图标几何。
+宿主入口在 `index.js`，实现模块在 `src/`。浏览器入口在 `client.js`，按职责加载同目录下的 `client.*.js` 同包分包。
+
+`npm test` 校验清单文件、导出映射、客户端分包依赖、宿主路由、模型速度追踪、卡片宽度算式、图标几何和组件渲染冒烟。
 
 ## 许可
 

@@ -1,6 +1,6 @@
 # System & Session Monitor
 
-Five pills in the DeepSeek Harness composer dock. Context, tokens, and live system readings share one row. Click any pill to open its card.
+Six pills in the DeepSeek Harness composer dock. Context, tokens, speed, and live system readings share one row. Click any pill to open its card.
 
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![platform](https://img.shields.io/badge/platform-macOS-black.svg)]()
@@ -10,12 +10,13 @@ English · [中文](README.zh-CN.md)
 
 ![Composer dock](docs/assets/dock.png)
 
-## The five pills
+## The six pills
 
 | Pill | Live reading | Card |
 | --- | --- | --- |
 | Context | 5x3 micro grid and usage percentage | 20x5 brick matrix, system prompt / tool defs / messages split, cache hit rate |
-| Tokens | Net upload and download per turn | Direction arrows, up/down ratio, up to 16 step bars, cache hit rate |
+| Tokens | Native session usage total, ticking live while streaming | Usage card aligned with native `tokenUsage`: cache hit, uncached input, cached input, cache write, output, total |
+| Speed | Current model tokens per second, live estimate while streaming | Session view with a 16-step chart and 2x2 summary; per-model cross-session ranking |
 | CPU | User plus system load, with a 36 s bar chart | 60 s bar chart with peak line, user and system detail, top 5 processes |
 | GPU | Device utilization, with a 36 s bar chart | 60 s bar chart with peak line, renderer and tiler detail, top 5 processes |
 | MEM | Used and total, with a 36 s bar chart | 60 s bar chart with peak line, wired / compressed / floor rows, top 5 processes |
@@ -81,7 +82,7 @@ Requires macOS and clang (Xcode Command Line Tools). On first start the plugin c
 
 ## Slots
 
-The plugin takes three entries in the composer dock. It replaces the built-in usage and activity indicators with its own five pills.
+The plugin takes three entries in the composer dock. It replaces the built-in usage and activity indicators with its own six pills.
 
 ## Develop
 
@@ -90,7 +91,9 @@ npm run check
 npm test
 ```
 
-`npm test` verifies the manifest, export map, client static invariants, card width math, and icon geometry.
+The host entry lives in `index.js` with implementation modules under `src/`. The browser entry lives in `client.js` and loads package-local chunks declared beside it as `client.*.js`.
+
+`npm test` verifies the manifest, export map, client chunk wiring, host routes, model speed tracking, card width math, icon geometry, and component render smoke tests.
 
 ## License
 
