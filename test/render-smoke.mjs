@@ -128,6 +128,7 @@ const collectByClass = (node, cls, out = []) => {
 };
 const heroNums = collectByClass(spModelsData, 'sm-big-num').map(textOf);
 assert.ok(heroNums.includes('336'), 'models view hero must show current model speed 336, got ' + heroNums.join(','));
+assert.equal(collectByClass(spModelsData, 'sm-model-active-dot').length, 0, 'model rows must not render a dot');
 assert.ok(!heroNums.includes('222'), 'models view hero must not show weighted overall speed when current model exists');
 stateOverrides = {};
 const tokStream = renderComponent(usage.TokenTrafficPopup, { usageStats: stats.normalizeTokenUsage({ uncachedInputTokens: 10, cacheReadTokens: 90, cacheWriteTokens: 5, outputTokens: 20 }), streaming: true, direction: "down", t, tChat, getBtnEl: () => null, onClosed: () => {} });

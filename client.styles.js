@@ -476,15 +476,13 @@ window.__ModuleLoader__.load({
 .sm-model-list-compact .sm-model-item { gap: 4px; padding: 5px 0; }
 .sm-model-top { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; line-height: 17px; }
 .sm-model-rank { width: 16px; font-size: 11px; color: var(--dsw-alias-label-tertiary); font-variant-numeric: tabular-nums; flex: none; }
-.sm-model-active-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dsw-alias-label-primary); flex: none; }
-.sm-model-active-dot[data-active="false"] { visibility: hidden; }
 .sm-model-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dsw-alias-label-primary); font-weight: 500; }
 .sm-model-tps { flex: none; color: var(--dsw-alias-label-primary); font-weight: 600; font-size: 13px; line-height: 17px; font-variant-numeric: tabular-nums; }
 .sm-model-tps-unit { font-size: 11px; font-weight: 400; color: var(--dsw-alias-label-secondary); margin-left: 2px; }
-.sm-model-sub { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-left: 34px; }
-.sm-model-bar-track { flex: 1; height: 3px; border-radius: 2px; background: var(--dsw-alias-border-l2); overflow: hidden; }
+.sm-model-sub { display: grid; grid-template-columns: minmax(0, 1fr) 84px; align-items: center; column-gap: 10px; padding-left: 22px; }
+.sm-model-bar-track { width: 100%; height: 3px; border-radius: 2px; background: var(--dsw-alias-border-l2); overflow: hidden; }
 .sm-model-bar-fill { height: 100%; border-radius: 2px; background: var(--dsw-alias-label-primary); opacity: 0.78; transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1); }
-.sm-model-meta { flex: none; font-size: 11px; line-height: 14px; color: var(--dsw-alias-label-tertiary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sm-model-meta { text-align: right; font-size: 11px; line-height: 14px; color: var(--dsw-alias-label-tertiary); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* 底部固定操作栏与状态提示 */
 .sm-spd-footer {

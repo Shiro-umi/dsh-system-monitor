@@ -70,7 +70,8 @@ async function main() {
   assert.ok(clientCode.includes('currentModelEntry'), 'Speed models view hero must show current model speed');
   assert.ok(clientCode.includes('sm-spd-chart-head'), 'Speed chart caption must sit outside the bars');
   assert.ok(!clientCode.includes('sm-spd-avg-label'), 'avg label must not overlay chart bars');
-  assert.ok(clientCode.includes('data-active'), 'model rows must reserve the active dot slot for alignment');
+  assert.ok(!clientCode.includes('sm-model-active-dot'), 'model rows must not render an active dot or reserve its slot');
+  assert.ok(clientCode.includes('grid-template-columns: minmax(0, 1fr) 84px'), 'model bar tracks must share a fixed meta column so every bar has equal length');
   assert.ok(clientCode.includes('speedCurrentModelTps'), 'Speed pill must prefer current model speed when available');
   assert.ok(clientCode.includes('pickCurrentModelTps'), 'Speed pill must read current model speed from model-speeds snapshot');
   assert.ok(clientCode.includes('pillBaseSpeedTps'), 'Speed pill must fall back when current model speed is missing');

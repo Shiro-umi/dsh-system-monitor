@@ -56,28 +56,20 @@ window.__ModuleLoader__.load({
     }
 
     function ModelRankList(props) {
-      const { list, currentModel, compact, t } = props;
+      const { list, compact } = props;
       let topTps = 1;
       for (const item of list) {
         if (item.avgTps > topTps) topTps = item.avgTps;
       }
-      const curShort = shortModelName(currentModel || '');
       return h('div', { className: 'sm-model-list' + (compact ? ' sm-model-list-compact' : '') },
         list.map((item, idx) => {
           const shortName = shortModelName(item.model || item.key);
-          const isCurrent = Boolean(currentModel && (item.key === currentModel || item.model === currentModel || (curShort && shortName === curShort)));
           const pct = Math.max(4, Math.min(100, Math.round((item.avgTps / topTps) * 100)));
           const ttftText = item.avgTtftMs !== null ? `TTFT ${formatDurationShort(item.avgTtftMs)}` : 'TTFT –';
           const fullTitle = `${item.key} · ${formatSpeedNum(item.avgTps)} tok/s · ${ttftText}`;
           return h('div', { key: item.key, className: 'sm-model-item', title: fullTitle },
             h('div', { className: 'sm-model-top' },
               h('span', { className: 'sm-model-rank' }, String(idx + 1)),
-              h('span', {
-                className: 'sm-model-active-dot',
-                'data-active': isCurrent ? 'true' : 'false',
-                'aria-hidden': isCurrent ? undefined : true,
-                'aria-label': isCurrent ? t('speedCurrent') : undefined,
-              }),
               h('span', { className: 'sm-model-name' }, shortName || item.key),
               h('span', { className: 'sm-model-tps' },
                 formatSpeedNum(item.avgTps),
