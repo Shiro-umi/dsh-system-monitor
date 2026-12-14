@@ -462,10 +462,6 @@ window.__ModuleLoader__.load({
       return slash >= 0 ? rawModel.slice(slash + 1) : rawModel;
     }
 
-    function formatStepsLabel(count, t) {
-      if (count === 1) return t('speedStepOne');
-      return t('speedSteps', { n: count });
-    }
 
     function formatModelsCountLabel(count, t) {
       if (count === 1) return t('speedModelOne');
@@ -632,6 +628,6 @@ window.__ModuleLoader__.load({
         speedLatestModel: latestModel,
       };
     }
-    return { formatCacheHitPercent, formatCacheHit, normalizeTokenUsage, formatCompactTokens, formatExactNum, buildBrickCells, splitCompactTokens, extractCurrentTurnTokenStats, formatSpeedNum, formatDurationShort, shortModelName, formatStepsLabel, formatModelsCountLabel, pickCurrentModelTps, liveSpeedState, extractSessionSpeedStats };
+    return { formatCacheHitPercent, formatCacheHit, normalizeTokenUsage, formatCompactTokens, formatExactNum, buildBrickCells, splitCompactTokens, extractCurrentTurnTokenStats, formatSpeedNum, formatDurationShort, shortModelName, formatModelsCountLabel, pickCurrentModelTps, liveSpeedState, extractSessionSpeedStats };
   },
 });

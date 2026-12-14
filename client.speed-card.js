@@ -8,7 +8,7 @@ window.__ModuleLoader__.load({
     const { useState, useEffect } = React;
     const h = React.createElement;
     const { useUnifiedMorph } = require('./client.morph.js');
-    const { formatSpeedNum, formatDurationShort, shortModelName, formatStepsLabel, formatModelsCountLabel, formatCompactTokens, formatExactNum } = require('./client.stats.js');
+    const { formatSpeedNum, formatDurationShort, shortModelName, formatModelsCountLabel, formatCompactTokens, formatExactNum } = require('./client.stats.js');
     function SpeedGlyph(props) {
       return h('svg', {
         viewBox: '0 0 12 12',
@@ -68,8 +68,7 @@ window.__ModuleLoader__.load({
           const isCurrent = Boolean(currentModel && (item.key === currentModel || item.model === currentModel || (curShort && shortName === curShort)));
           const pct = Math.max(4, Math.min(100, Math.round((item.avgTps / topTps) * 100)));
           const ttftText = item.avgTtftMs !== null ? `TTFT ${formatDurationShort(item.avgTtftMs)}` : 'TTFT –';
-          const stepsText = formatStepsLabel(item.steps, t);
-          const fullTitle = `${item.key} · ${formatSpeedNum(item.avgTps)} tok/s · ${ttftText} · ${stepsText}`;
+          const fullTitle = `${item.key} · ${formatSpeedNum(item.avgTps)} tok/s · ${ttftText}`;
           return h('div', { key: item.key, className: 'sm-model-item', title: fullTitle },
             h('div', { className: 'sm-model-top' },
               h('span', { className: 'sm-model-rank' }, String(idx + 1)),
@@ -89,7 +88,7 @@ window.__ModuleLoader__.load({
               h('div', { className: 'sm-model-bar-track', 'aria-hidden': true },
                 h('div', { className: 'sm-model-bar-fill', style: { width: pct + '%' } })
               ),
-              h('span', { className: 'sm-model-meta' }, `${ttftText} · ${stepsText}`)
+              h('span', { className: 'sm-model-meta' }, ttftText)
             )
           );
         })
@@ -244,12 +243,10 @@ window.__ModuleLoader__.load({
       }
       const avgLinePct = avgTps !== null && chartCeil > 0 ? Math.max(6, Math.min(96, (avgTps / chartCeil) * 100)) : null;
 
-      // 分模型视图：跨会话整体均速（按各模型累计输出与解码耗时加权）与模型总数、总步数
-      let totalModelSteps = 0;
+      // 分模型视图：跨会话整体均速（按各模型累计输出与解码耗时加权），当前模型缺失时作为回退值
       let totalModelTokens = 0;
       let totalModelDecodeMs = 0;
       for (const m of displayModels) {
-        totalModelSteps += m.steps || 0;
         totalModelTokens += m.decodeTokens || 0;
         totalModelDecodeMs += m.decodeMs || 0;
       }
@@ -335,7 +332,7 @@ window.__ModuleLoader__.load({
                 h('div', {
                   className: 'sm-spd-chart-wrap',
                   role: 'img',
-                  'aria-label': `${t('speedAvg')} ${formatSpeedNum(avgTps)} tok/s, ${formatStepsLabel(effectiveRecentSteps.length, t)}`,
+                  'aria-label': `${t('speedAvg')} ${formatSpeedNum(avgTps)} tok/s`,
                 },
                   h('div', { className: 'sm-spd-bars', 'aria-hidden': true },
                     paddedBars.map((st, idx) => {
@@ -368,7 +365,7 @@ window.__ModuleLoader__.load({
                     h('span', { className: 'sm-stat-value' }, formatDurationShort(avgTtftMs))
                   ),
                   h('div', { className: 'sm-stat-cell' },
-                    h('span', { className: 'sm-stat-label' }, `${t('speedOutput')} · ${formatStepsLabel(stepsCount, t)}`),
+                    h('span', { className: 'sm-stat-label' }, t('speedOutput')),
                     h('span', { className: 'sm-stat-value', title: decodeTokens > 0 ? tChat('message.turnUsage.count', { count: formatExactNum(decodeTokens, sepChar) }) : undefined },
                       decodeTokens > 0 ? formatCompactTokens(decodeTokens) : '–',
                       decodeTokens > 0 ? h('span', { className: 'sm-stat-unit' }, 'tok') : null
@@ -397,9 +394,9 @@ window.__ModuleLoader__.load({
                     h('div', { className: 'sm-hero-sub-stack' },
                       currentModelEntry ? h(React.Fragment, null,
                         h('span', { className: 'sm-hero-sub-primary', title: currentModelFull || undefined }, shortModelName(currentModelEntry.model || currentModelEntry.key)),
-                        h('span', { className: 'sm-hero-sub-secondary' }, `${t('speedCurrent')} · ${formatStepsLabel(currentModelEntry.steps, t)}`)
+                        h('span', { className: 'sm-hero-sub-secondary' }, t('speedCurrentModel'))
                       ) : h(React.Fragment, null,
-                        h('span', { className: 'sm-hero-sub-primary' }, `${formatModelsCountLabel(displayModels.length, t)} · ${formatStepsLabel(totalModelSteps, t)}`),
+                        h('span', { className: 'sm-hero-sub-primary' }, formatModelsCountLabel(displayModels.length, t)),
                         h('span', { className: 'sm-hero-sub-secondary' }, t('speedOverallAvg'))
                       )
                     )
