@@ -26,10 +26,19 @@ DeepSeek Harness 输入框底栏的六枚胶囊。Context、Tokens、Speed 和�
 ## 详情卡片
 
 <p align="center">
-  <img src="docs/assets/card-context.png" width="24%" alt="Context 卡片" />
-  <img src="docs/assets/card-tokens.png" width="24%" alt="Tokens 卡片" />
-  <img src="docs/assets/card-cpu.png" width="24%" alt="CPU 卡片" />
-  <img src="docs/assets/card-memory.png" width="24%" alt="MEM 卡片" />
+  <img src="docs/assets/card-context.png" width="32%" alt="Context 卡片" />
+  <img src="docs/assets/card-tokens.png" width="32%" alt="Tokens 卡片" />
+  <img src="docs/assets/card-speed.png" width="32%" alt="Speed 卡片" />
+</p>
+
+<p align="center">
+  <img src="docs/assets/card-cpu.png" width="32%" alt="CPU 卡片" />
+  <img src="docs/assets/card-gpu.png" width="32%" alt="GPU 卡片" />
+  <img src="docs/assets/card-memory.png" width="32%" alt="MEM 卡片" />
+</p>
+
+<p align="center">
+  <img src="docs/assets/card-gpu.gif" width="34%" alt="GPU 卡片实时柱状图" />
 </p>
 
 <p align="center">

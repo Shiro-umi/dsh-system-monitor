@@ -26,10 +26,19 @@ Drag any pill to reorder. The order persists in localStorage.
 ## Cards
 
 <p align="center">
-  <img src="docs/assets/card-context.png" width="24%" alt="Context card" />
-  <img src="docs/assets/card-tokens.png" width="24%" alt="Tokens card" />
-  <img src="docs/assets/card-cpu.png" width="24%" alt="CPU card" />
-  <img src="docs/assets/card-memory.png" width="24%" alt="Memory card" />
+  <img src="docs/assets/card-context.png" width="32%" alt="Context card" />
+  <img src="docs/assets/card-tokens.png" width="32%" alt="Tokens card" />
+  <img src="docs/assets/card-speed.png" width="32%" alt="Speed card" />
+</p>
+
+<p align="center">
+  <img src="docs/assets/card-cpu.png" width="32%" alt="CPU card" />
+  <img src="docs/assets/card-gpu.png" width="32%" alt="GPU card" />
+  <img src="docs/assets/card-memory.png" width="32%" alt="Memory card" />
+</p>
+
+<p align="center">
+  <img src="docs/assets/card-gpu.gif" width="34%" alt="GPU card live chart" />
 </p>
 
 <p align="center">
