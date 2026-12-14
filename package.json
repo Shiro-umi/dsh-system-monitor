@@ -1,6 +1,6 @@
 {
   "name": "dsh-system-monitor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Composer dock monitor for DeepSeek Harness: Context brick matrix, per-turn Tokens, per-model Speed tracking, and 200ms native macOS CPU, GPU, and MEM bar charts.",
   "icon": "./icon.svg",
   "keywords": [
