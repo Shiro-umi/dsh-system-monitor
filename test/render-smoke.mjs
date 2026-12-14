@@ -54,6 +54,12 @@ const fakeReact = {
   useRef(v) { hookPos++; return { current: v }; },
 };
 const fakeExternals = { react: fakeReact, "react-dom": { createPortal: (el) => el } };
+const renderComponent = (fn, props) => {
+  const savedStack = hookStack, savedPos = hookPos;
+  hookStack = []; hookPos = 0;
+  try { return fn(props); }
+  finally { hookStack = savedStack; hookPos = savedPos; }
+};
 const materialized = new Map();
 function materialize(key) {
   if (materialized.has(key)) return materialized.get(key);
@@ -79,31 +85,51 @@ const tChat = (k) => k;
 const tConv = (k) => k;
 const connection = { rpc: { call: async () => ({ ok: true, value: { cpu: [], memory: [] } }) } };
 const baseProps = { t, tChat, tConv, connection, sessionId: "s1", useProjection: () => undefined, useChat: () => undefined, useSession: () => false };
-const dockTree = dock.DockEntry(baseProps);
+const dockTree = renderComponent(dock.DockEntry, baseProps);
 assert.ok(dockTree && typeof dockTree === "object");
 const emptyUsage = stats.normalizeTokenUsage({ uncachedInputTokens: 10, cacheReadTokens: 90, cacheWriteTokens: 0, outputTokens: 20 });
-const tokTree = usage.TokenTrafficPopup({ usageStats: emptyUsage, streaming: false, direction: "down", t, tChat, getBtnEl: () => null, onClosed: () => {} });
+const tokTree = renderComponent(usage.TokenTrafficPopup, { usageStats: emptyUsage, streaming: false, direction: "down", t, tChat, getBtnEl: () => null, onClosed: () => {} });
 assert.ok(tokTree);
-const ctxTree = usage.ContextCachePopup({ ctxPct: 10, usedCtx: 100, winCtx: 1000, hasCtx: true, breakdown: { systemTokens: 20, toolsTokens: 30, messageTokens: 50 }, tConv, coarseCells: [], denseCells: [], getBtnEl: () => null, onClosed: () => {} });
+const ctxTree = renderComponent(usage.ContextCachePopup, { ctxPct: 10, usedCtx: 100, winCtx: 1000, hasCtx: true, breakdown: { systemTokens: 20, toolsTokens: 30, messageTokens: 50 }, tConv, coarseCells: [], denseCells: [], getBtnEl: () => null, onClosed: () => {} });
 assert.ok(ctxTree);
 const speedProps = { sessionId: "s1", connection, avgTps: 100, liveTps: null, waiting: false, peakTps: 120, avgTtftMs: 200, decodeMs: 1000, decodeTokens: 100, stepsCount: 1, recentSteps: [{ t: 1, turn: 1, step: 1, model: "m", provider: "p", tps: 100, tokens: 100, decodeMs: 1000, ttftMs: 200 }], localModels: [], latestModel: "p/m", streaming: false, t, tChat, getBtnEl: () => null, onClosed: () => {} };
-const spModels = speed.SpeedPopup(speedProps);
+const spModels = renderComponent(speed.SpeedPopup, speedProps);
 assert.ok(spModels);
 stateOverrides = { 0: "session" };
-const spSession = speed.SpeedPopup(speedProps);
+const spSession = renderComponent(speed.SpeedPopup, speedProps);
 stateOverrides = {};
 assert.ok(spSession);
-const cpuTree = sys.Popup({ metric: "cpu", connection, t, getBtnEl: () => null, onClosed: () => {} });
+const cpuTree = renderComponent(sys.Popup, { metric: "cpu", connection, t, getBtnEl: () => null, onClosed: () => {} });
 assert.ok(cpuTree);
-const metricTree = sys.MetricButton({ metric: "cpu", label: "CPU", hidden: false, btnRef: () => {}, onPointerDown: () => {}, onClick: () => {} });
+const metricTree = renderComponent(sys.MetricButton, { metric: "cpu", label: "CPU", hidden: false, btnRef: () => {}, onPointerDown: () => {}, onClick: () => {} });
 assert.ok(metricTree);
-const lowTree = sys.LowBadge({ t });
+const lowTree = renderComponent(sys.LowBadge, { t });
 assert.equal(lowTree, null);
-const modelsSnapshot = { trackingEnabled: true, updatedAt: 1, models: [ { key: "openai/gpt-5", provider: "openai", model: "gpt-5", avgTps: 120.5, avgTtftMs: 210, steps: 3, decodeTokens: 3000, decodeMs: 24900, lastUsedAt: 1, recentSteps: [] } ], session: { currentModel: "gpt-5", currentProvider: "openai", models: [], steps: [] } };
+const modelsSnapshot = {
+  trackingEnabled: true,
+  updatedAt: 1,
+  models: [
+    { key: "deepseek/deepseek-flash", provider: "deepseek", model: "deepseek-flash", avgTps: 336, avgTtftMs: 1800, steps: 112, decodeTokens: 33600, decodeMs: 100000, lastUsedAt: 2, recentSteps: [] },
+    { key: "minimax/MiniMax-M4", provider: "minimax", model: "MiniMax-M4", avgTps: 108, avgTtftMs: 1200, steps: 38, decodeTokens: 10800, decodeMs: 100000, lastUsedAt: 1, recentSteps: [] },
+  ],
+  session: { currentModel: "deepseek-flash", currentProvider: "deepseek", models: [], steps: [] },
+};
 stateOverrides = { 0: "models", 1: modelsSnapshot, 2: false, 3: null, 4: false, 5: false, 6: "", 7: 0 };
-const spModelsData = speed.SpeedPopup(speedProps);
+const spModelsData = renderComponent(speed.SpeedPopup, speedProps);
 assert.ok(spModelsData);
+const textOf = (node) => (Array.isArray(node) ? node.map(textOf).join('') : (node && typeof node === 'object' ? (node.children || []).map(textOf).join('') : String(node ?? '')));
+const collectByClass = (node, cls, out = []) => {
+  if (!node || typeof node !== 'object') return out;
+  if (Array.isArray(node)) { for (const child of node) collectByClass(child, cls, out); return out; }
+  const cn = (node.props && node.props.className) || '';
+  if (typeof cn === 'string' && cn.split(/\s+/).includes(cls)) out.push(node);
+  for (const child of node.children || []) collectByClass(child, cls, out);
+  return out;
+};
+const heroNums = collectByClass(spModelsData, 'sm-big-num').map(textOf);
+assert.ok(heroNums.includes('336'), 'models view hero must show current model speed 336, got ' + heroNums.join(','));
+assert.ok(!heroNums.includes('222'), 'models view hero must not show weighted overall speed when current model exists');
 stateOverrides = {};
-const tokStream = usage.TokenTrafficPopup({ usageStats: stats.normalizeTokenUsage({ uncachedInputTokens: 10, cacheReadTokens: 90, cacheWriteTokens: 5, outputTokens: 20 }), streaming: true, direction: "down", t, tChat, getBtnEl: () => null, onClosed: () => {} });
+const tokStream = renderComponent(usage.TokenTrafficPopup, { usageStats: stats.normalizeTokenUsage({ uncachedInputTokens: 10, cacheReadTokens: 90, cacheWriteTokens: 5, outputTokens: 20 }), streaming: true, direction: "down", t, tChat, getBtnEl: () => null, onClosed: () => {} });
 assert.ok(tokStream);
 console.log("RENDER_SMOKE_OK", { chunks: chunkFiles.length, registrations: chunkRegistrations.size, dockRoot: dockTree.type || typeof dockTree, modelsRendered: true });

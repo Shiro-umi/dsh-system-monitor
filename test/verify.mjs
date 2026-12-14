@@ -66,7 +66,8 @@ async function main() {
   assert.ok(!clientCode.includes('sm-tok-ratio-bar'), 'old invented upload/download ratio bar must be removed');
   assert.ok(clientCode.includes('sm-stat-grid'), 'Speed card must use the 2x2 stat grid');
   assert.ok(clientCode.includes('sm-stat-row-total'), 'Tokens card must visually separate the total row');
-  assert.ok(clientCode.includes('overallModelTps'), 'Speed models view must show weighted overall average');
+  assert.ok(clientCode.includes('overallModelTps'), 'Speed models view must keep weighted overall average fallback');
+  assert.ok(clientCode.includes('currentModelEntry'), 'Speed models view hero must show current model speed');
   assert.ok(clientCode.includes('sm-spd-chart-head'), 'Speed chart caption must sit outside the bars');
   assert.ok(!clientCode.includes('sm-spd-avg-label'), 'avg label must not overlay chart bars');
   assert.ok(clientCode.includes('data-active'), 'model rows must reserve the active dot slot for alignment');

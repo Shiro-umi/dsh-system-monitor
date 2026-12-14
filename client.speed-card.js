@@ -257,6 +257,20 @@ window.__ModuleLoader__.load({
         ? totalModelTokens / (totalModelDecodeMs / 1000)
         : null;
 
+      // 分模型大字优先显示当前模型（列表里带圆点那行）的速度；找不到当前模型时回退到跨会话均速。
+      const curShortForHero = shortModelName(currentModelFull || '');
+      const currentModelEntry = currentModelFull
+        ? displayModels.find((m) => m && (
+          m.key === currentModelFull
+          || (m.provider && `${m.provider}/${m.model}` === currentModelFull)
+          || m.model === currentModelFull
+          || (curShortForHero && shortModelName(m.model || m.key) === curShortForHero)
+        ))
+        : null;
+      const modelsHeroTps = currentModelEntry && typeof currentModelEntry.avgTps === 'number' && currentModelEntry.avgTps > 0
+        ? currentModelEntry.avgTps
+        : overallModelTps;
+
       const popupEl = h('div', {
         ref: popupRef,
         className: 'sm-popup',
@@ -377,12 +391,17 @@ window.__ModuleLoader__.load({
               : displayModels.length > 0 ? h(React.Fragment, null,
                   h('div', { className: 'sm-hero-row', 'data-stacked': 'true' },
                     h('div', { className: 'sm-big' },
-                      h('span', { className: 'sm-big-num' }, overallModelTps !== null ? formatSpeedNum(overallModelTps) : '–'),
-                      overallModelTps !== null ? h('span', { className: 'sm-big-unit' }, 'tok/s') : null
+                      h('span', { className: 'sm-big-num' }, modelsHeroTps !== null ? formatSpeedNum(modelsHeroTps) : '–'),
+                      modelsHeroTps !== null ? h('span', { className: 'sm-big-unit' }, 'tok/s') : null
                     ),
                     h('div', { className: 'sm-hero-sub-stack' },
-                      h('span', { className: 'sm-hero-sub-primary' }, `${formatModelsCountLabel(displayModels.length, t)} · ${formatStepsLabel(totalModelSteps, t)}`),
-                      h('span', { className: 'sm-hero-sub-secondary' }, t('speedOverallAvg'))
+                      currentModelEntry ? h(React.Fragment, null,
+                        h('span', { className: 'sm-hero-sub-primary', title: currentModelFull || undefined }, shortModelName(currentModelEntry.model || currentModelEntry.key)),
+                        h('span', { className: 'sm-hero-sub-secondary' }, `${t('speedCurrent')} · ${formatStepsLabel(currentModelEntry.steps, t)}`)
+                      ) : h(React.Fragment, null,
+                        h('span', { className: 'sm-hero-sub-primary' }, `${formatModelsCountLabel(displayModels.length, t)} · ${formatStepsLabel(totalModelSteps, t)}`),
+                        h('span', { className: 'sm-hero-sub-secondary' }, t('speedOverallAvg'))
+                      )
                     )
                   ),
                   h('div', { className: 'sm-card-section' },
